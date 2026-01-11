@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Australian Patient Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-hospital"></i> PatientSys</h2>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#dashboard" class="nav-link active" data-page="dashboard">
+                <i class="fas fa-home"></i> Dashboard
+            </a></li>
+            <li><a href="#patients" class="nav-link" data-page="patients">
+                <i class="fas fa-users"></i> Patients
+            </a></li>
+            <li><a href="#appointments" class="nav-link" data-page="appointments">
+                <i class="fas fa-calendar-alt"></i> Appointments
+            </a></li>
+            <li><a href="#telehealth" class="nav-link" data-page="telehealth">
+                <i class="fas fa-video"></i> Telehealth
+            </a></li>
+            <li><a href="#clinical-notes" class="nav-link" data-page="clinical-notes">
+                <i class="fas fa-file-medical"></i> Clinical Notes
+            </a></li>
+            <li><a href="#prescriptions" class="nav-link" data-page="prescriptions">
+                <i class="fas fa-prescription-bottle-alt"></i> e-Prescriptions
+            </a></li>
+            <li><a href="#orders" class="nav-link" data-page="orders">
+                <i class="fas fa-x-ray"></i> Pathology/Radiology
+            </a></li>
+            <li><a href="#claims" class="nav-link" data-page="claims">
+                <i class="fas fa-file-invoice-dollar"></i> Medicare/DVA Claims
+            </a></li>
+            <li><a href="#messaging" class="nav-link" data-page="messaging">
+                <i class="fas fa-envelope"></i> Secure Messaging
+            </a></li>
+            <li><a href="#reports" class="nav-link" data-page="reports">
+                <i class="fas fa-chart-bar"></i> Reports
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span>Dr. Sarah Mitchell</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="mainContent">
+        <!-- Dashboard Page -->
+        <div class="page active" id="dashboard">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="app.showPage('patients', 'add')">
+                        <i class="fas fa-plus"></i> New Patient
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalPatients">0</h3>
+                        <p>Total Patients</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="todayAppointments">0</h3>
+                        <p>Today's Appointments</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="telehealthSessions">0</h3>
+                        <p>Telehealth Sessions</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="pendingClaims">0</h3>
+                        <p>Pending Claims</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-sections">
+                <div class="dashboard-section">
+                    <h2>Upcoming Appointments</h2>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Patient</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcomingAppointmentsTable">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="dashboard-section">
+                    <h2>Recent Patients</h2>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>MRN</th>
+                                    <th>Last Visit</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentPatientsTable">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patients Page -->
+        <div class="page" id="patients">
+            <div class="page-header">
+                <h1>Patient Management</h1>
+                <div class="header-actions">
+                    <input type="text" class="search-input" id="patientSearch" placeholder="Search patients...">
+                    <button class="btn btn-primary" onclick="app.showAddPatientModal()">
+                        <i class="fas fa-plus"></i> Add Patient
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>MRN</th>
+                            <th>Name</th>
+                            <th>DOB</th>
+                            <th>Medicare No.</th>
+                            <th>HPI-I</th>
+                            <th>Phone</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Appointments Page -->
+        <div class="page" id="appointments">
+            <div class="page-header">
+                <h1>Appointments</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="app.showCalendarView()">
+                        <i class="fas fa-calendar"></i> Calendar View
+                    </button>
+                    <button class="btn btn-primary" onclick="app.showAddAppointmentModal()">
+                        <i class="fas fa-plus"></i> New Appointment
+                    </button>
+                </div>
+            </div>
+
+            <div class="appointment-filters">
+                <select id="appointmentFilter" class="filter-select">
+                    <option value="all">All Appointments</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Patient</th>
+                            <th>Type</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointmentsTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Telehealth Page -->
+        <div class="page" id="telehealth">
+            <div class="page-header">
+                <h1>Telehealth Sessions</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="app.startTelehealthSession()">
+                        <i class="fas fa-video"></i> Start Session
+                    </button>
+                </div>
+            </div>
+
+            <div class="telehealth-container">
+                <div class="telehealth-sessions">
+                    <h2>Active Sessions</h2>
+                    <div id="activeTelehealthSessions" class="sessions-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="telehealth-history">
+                    <h2>Session History</h2>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Patient</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="telehealthHistoryTable">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clinical Notes Page -->
+        <div class="page" id="clinical-notes">
+            <div class="page-header">
+                <h1>Clinical Notes</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="app.showAddClinicalNoteModal()">
+                        <i class="fas fa-plus"></i> New Note
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Patient</th>
+                            <th>Note Type</th>
+                            <th>Provider</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clinicalNotesTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Prescriptions Page -->
+        <div class="page" id="prescriptions">
+            <div class="page-header">
+                <h1>e-Prescriptions</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="app.showAddPrescriptionModal()">
+                        <i class="fas fa-plus"></i> New Prescription
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Patient</th>
+                            <th>Medication</th>
+                            <th>Prescriber</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prescriptionsTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Orders Page -->
+        <div class="page" id="orders">
+            <div class="page-header">
+                <h1>Pathology & Radiology Orders</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="app.showAddOrderModal()">
+                        <i class="fas fa-plus"></i> New Order
+                    </button>
+                </div>
+            </div>
+
+            <div class="orders-tabs">
+                <button class="tab-btn active" data-tab="pathology">Pathology</button>
+                <button class="tab-btn" data-tab="radiology">Radiology</button>
+            </div>
+
+            <div class="tab-content active" id="pathologyTab">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Patient</th>
+                                <th>Tests</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pathologyOrdersTable">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-content" id="radiologyTab">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Patient</th>
+                                <th>Study Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="radiologyOrdersTable">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Claims Page -->
+        <div class="page" id="claims">
+            <div class="page-header">
+                <h1>Medicare & DVA Claims</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="app.showAddClaimModal()">
+                        <i class="fas fa-plus"></i> New Claim
+                    </button>
+                </div>
+            </div>
+
+            <div class="claims-filters">
+                <select id="claimTypeFilter" class="filter-select">
+                    <option value="all">All Claims</option>
+                    <option value="medicare">Medicare</option>
+                    <option value="dva">DVA</option>
+                </select>
+                <select id="claimStatusFilter" class="filter-select">
+                    <option value="all">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="submitted">Submitted</option>
+                    <option value="paid">Paid</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Patient</th>
+                            <th>Service</th>
+                            <th>Item Number</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="claimsTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Messaging Page -->
+        <div class="page" id="messaging">
+            <div class="page-header">
+                <h1>Secure Messaging</h1>
+            </div>
+
+            <div class="messaging-container">
+                <div class="message-threads">
+                    <h2>Conversations</h2>
+                    <div id="messageThreadsList" class="threads-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div class="message-view">
+                    <div id="messageViewPlaceholder" class="message-placeholder">
+                        <i class="fas fa-comments"></i>
+                        <p>Select a conversation to view messages</p>
+                    </div>
+                    <div id="messageView" class="message-view-content" style="display: none;">
+                        <div class="message-header">
+                            <h3 id="messageThreadTitle"></h3>
+                        </div>
+                        <div class="messages-list" id="messagesList">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="message-input-container">
+                            <textarea id="messageInput" placeholder="Type your message..."></textarea>
+                            <button class="btn btn-primary" onclick="app.sendMessage()">
+                                <i class="fas fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div class="page" id="reports">
+            <div class="page-header">
+                <h1>Reports & Analytics</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="app.exportData()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="reports-grid">
+                <div class="report-card">
+                    <h3>Patient Demographics</h3>
+                    <div id="demographicsChart" class="chart-placeholder">
+                        <!-- Chart would go here -->
+                    </div>
+                </div>
+                <div class="report-card">
+                    <h3>Appointment Statistics</h3>
+                    <div id="appointmentChart" class="chart-placeholder">
+                        <!-- Chart would go here -->
+                    </div>
+                </div>
+                <div class="report-card">
+                    <h3>Claims Summary</h3>
+                    <div id="claimsChart" class="chart-placeholder">
+                        <!-- Chart would go here -->
+                    </div>
+                </div>
+                <div class="report-card">
+                    <h3>Revenue Analysis</h3>
+                    <div id="revenueChart" class="chart-placeholder">
+                        <!-- Chart would go here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="reports-list">
+                <h2>Available Reports</h2>
+                <div class="report-items">
+                    <div class="report-item" onclick="app.generateReport('patient-list')">
+                        <i class="fas fa-file-alt"></i>
+                        <div>
+                            <h4>Patient List</h4>
+                            <p>Complete list of all patients</p>
+                        </div>
+                    </div>
+                    <div class="report-item" onclick="app.generateReport('appointments')">
+                        <i class="fas fa-calendar"></i>
+                        <div>
+                            <h4>Appointment Report</h4>
+                            <p>Appointments by date range</p>
+                        </div>
+                    </div>
+                    <div class="report-item" onclick="app.generateReport('claims')">
+                        <i class="fas fa-file-invoice"></i>
+                        <div>
+                            <h4>Claims Report</h4>
+                            <p>Medicare and DVA claims summary</p>
+                        </div>
+                    </div>
+                    <div class="report-item" onclick="app.generateReport('prescriptions')">
+                        <i class="fas fa-prescription"></i>
+                        <div>
+                            <h4>Prescription Report</h4>
+                            <p>All prescriptions issued</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="modalOverlay" class="modal-overlay" onclick="app.closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modalTitle">Modal Title</h2>
+                <button class="modal-close" onclick="app.closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

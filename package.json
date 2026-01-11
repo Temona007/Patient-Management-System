@@ -1,0 +1,21 @@
+{
+  "name": "australian-patient-management-system",
+  "version": "1.0.0",
+  "description": "Secure, Australian-compliant Patient Management System for telehealth clinics",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "patient-management",
+    "healthcare",
+    "telehealth",
+    "australia",
+    "medicare"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {},
+  "dependencies": {}
+}
